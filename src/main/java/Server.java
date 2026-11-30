@@ -1,14 +1,12 @@
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-
 
 public class Server {
 
     private Socket socket = null;
     private ServerSocket server_socket = null;
-    private BufferedReader input = null;
+    private BufferedInputStream input = null;
     private HttpRequest http_request = null;
     private BufferedWriter output = null;
     private HttpResponse http_response;
@@ -28,7 +26,7 @@ public class Server {
             socket = server_socket.accept();
             System.out.println("Client Accepted");
 
-            input = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            input = new BufferedInputStream(socket.getInputStream());
 
             HttpParser http_parser = new HttpParser(http_request, input);
             System.out.println(http_parser.request_line_parser());

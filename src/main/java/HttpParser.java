@@ -1,3 +1,4 @@
+import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.Arrays;
@@ -5,24 +6,22 @@ import java.util.Arrays;
 public class HttpParser {
 
     private HttpRequest http_request;
-    private BufferedReader input;
-//    private String[] in;
+    private BufferedInputStream input;
     private int content_length;
     private String status;
 
-    public HttpParser(HttpRequest http_request, BufferedReader input) {
+    public HttpParser(HttpRequest http_request, BufferedInputStream input) {
 
         this.http_request = http_request;
         this.input = input;
         this.content_length = 0;
         this.status = "";
-//        this.in = this.input.lines().toArray(String[]::new);
 
     }
 
     public String request_line_parser() throws IOException {
 
-        this.status = this.input.readLine();
+        this.status = this.input.readLine;
 
         if (this.status == null) {
 
@@ -59,17 +58,18 @@ public class HttpParser {
 
     }
 
-//    public String body_parser() {
+//    public String body_parser() throws IOException{
 //
 //        String body = "";
 //
-//        int z;
-//        for (z = Arrays.asList(this.in).indexOf("") + 1; z < this.in.length; z++) {
 //
-//            body += this.in[z];
+//
+//        int i;
+//        for (i = 1; i <= this.content_length; i++) {
+//
+//
 //
 //        }
-//
 //        this.http_request.setBody(body);
 //
 //        return this.http_request.getBody();
