@@ -1,17 +1,12 @@
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class HttpParser {
 
     private HttpRequest http_request;
     private BufferedReader input;
-    private String[] in;
+//    private String[] in;
     private int content_length;
     private String status;
 
@@ -21,51 +16,40 @@ public class HttpParser {
         this.input = input;
         this.content_length = 0;
         this.status = "";
-        this.in = this.input.lines().toArray(String[]::new);
+//        this.in = this.input.lines().toArray(String[]::new);
 
     }
 
-    public String status_parser() {
+    public String request_line_parser() throws IOException {
 
-        this.status = "";
+        this.status = this.input.readLine();
 
-        int i;
-        for (i = 0; i < this.in.length; i++) {
+        if (this.status == null) {
 
-            if (i == 0) {
+            System.out.println("The Client closed the connection without sending any request !");
 
-                this.status = this.in[i];
+        } else {
 
-            }
+            this.http_request.setMethod(this.status.split(" ")[0]);
+            this.http_request.setPath(this.status.split(" ")[1]);
+            this.http_request.setVersion(this.status.split(" ")[2]);
 
         }
-
-        this.http_request.setMethod(this.status.split(" ")[0]);
-        this.http_request.setPath(this.status.split(" ")[1]);
-        this.http_request.setVersion(this.status.split(" ")[2]);
 
         return this.http_request.getMethod() + " " + this.http_request.getPath() + " " + this.http_request.getVersion();
 
     }
 
-    public String headers_parser() {
+    public String headers_parser() throws IOException {
 
-        int j;
-        for (j = 1; j < this.in.length; j++) {
+        String header;
+        while ((header = this.input.readLine()) != null && !header.isEmpty()) {
 
-            if (in[j].isBlank()) {
+            this.http_request.setHeaders(header.split(": ")[0], header.split(": ")[1]);
 
-                break;
+            if (header.split(": ")[0].equals("Content-Length")) {
 
-            } else {
-
-                this.http_request.setHeaders(this.in[j].split(": ")[0], this.in[j].split(": ")[1]);
-
-            }
-
-            if (this.in[j].split(": ")[0].equals("Content-Length")) {
-
-                this.content_length = Integer.parseInt(in[j].split(": ")[1]);
+                this.content_length = Integer.parseInt(header.split(": ")[1]);
 
             }
 
@@ -75,22 +59,22 @@ public class HttpParser {
 
     }
 
-    public String body_parser() {
-
-        String body = "";
-
-        int z;
-        for (z = Arrays.asList(this.in).indexOf("") + 1; z < this.in.length; z++) {
-
-            body += this.in[z];
-
-        }
-
-        this.http_request.setBody(body);
-
-        return this.http_request.getBody();
-
-    }
+//    public String body_parser() {
+//
+//        String body = "";
+//
+//        int z;
+//        for (z = Arrays.asList(this.in).indexOf("") + 1; z < this.in.length; z++) {
+//
+//            body += this.in[z];
+//
+//        }
+//
+//        this.http_request.setBody(body);
+//
+//        return this.http_request.getBody();
+//
+//    }
 
     public static void main(String[] args) {
 

@@ -20,7 +20,7 @@ public class HttpResponse {
         this.body = "Hello World, This is the response !";
         this.status = new String[] {"HTTP/1.1", "200", "OK"};
         this.headers = new HashMap<>(Map.of(
-            "Server", "Apache",
+            "Server", "Matsu",
             "Date", "" + ZonedDateTime.now(ZoneId.of("GMT")).format(DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss z", Locale.ENGLISH)),
             "Content-Type", "text/plain",
             "Content-Length", "" + this.body.getBytes(StandardCharsets.UTF_8).length
