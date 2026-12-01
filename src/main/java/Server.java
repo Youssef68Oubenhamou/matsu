@@ -32,7 +32,7 @@ public class Server {
             HttpParser http_parser = new HttpParser(http_request, input);
             System.out.println(http_parser.request_line_parser());
 
-//            System.out.println(http_parser.headers_parser());
+            System.out.println(http_parser.headers_parser());
 
 //            System.out.println(http_parser.body_parser());
 

@@ -1,6 +1,8 @@
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 public class HttpParser {
 
@@ -51,24 +53,45 @@ public class HttpParser {
 
     }
 
-//    public String headers_parser() throws IOException {
-//
-//        String header;
-//        while ((header = this.input.readLine()) != null && !header.isEmpty()) {
-//
-//            this.http_request.setHeaders(header.split(": ")[0], header.split(": ")[1]);
-//
-//            if (header.split(": ")[0].equals("Content-Length")) {
-//
-//                this.content_length = Integer.parseInt(header.split(": ")[1]);
-//
-//            }
-//
-//        }
-//
-//        return this.http_request.getHeaders();
-//
-//    }
+    public String headers_parser() throws IOException {
+
+        ByteArrayOutputStream header = new ByteArrayOutputStream();
+        int character;
+
+        while ((character = this.input.read()) != -1) {
+
+            if (character == '\r') {
+
+                int nextLine = this.input.read();
+                if (nextLine != '\n') {
+
+                    throw new IOException("Invalid HTTP ending line !");
+
+                }
+
+                if (header.size() == 0) {
+
+                    break;
+
+                }
+
+                this.http_request.setHeaders(new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[0],
+                        new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[1]
+                );
+
+                header.reset();
+
+                continue;
+
+            }
+
+            header.write(character);
+
+        }
+
+        return this.http_request.getHeaders();
+
+    }
 
 //    public String body_parser() throws IOException{
 //
