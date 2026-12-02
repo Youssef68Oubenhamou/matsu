@@ -110,46 +110,24 @@ public class HttpParser {
 
     }
 
-    public String body_parser() throws IOException{
+    public String body_parser() throws EOFException {
 
-        ByteArrayOutputStream body = new ByteArrayOutputStream();
-        int character;
-        String bodyContent = "";
+        byte[] bodyContainer = null;
+        try {
+            bodyContainer = this.input.readNBytes(this.content_length);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
 
-        int i = 1;
-        while ((character = this.input.read()) != -1) { // }
+        if (bodyContainer.length != this.content_length) {
 
-//            if (i == this.content_length) {
-//
-//                bodyContent += new String(body.toByteArray(), StandardCharsets.ISO_8859_1);
-//                this.http_request.setBody(bodyContent);
-//                break;
-//
-//            }
-
-            if (character == '\r') {
-
-                int next = this.input.read();
-                if (next != '\n') {
-
-                    throw new IOException("Invalid HTTP ending line !");
-
-                }
-
-                bodyContent += new String(body.toByteArray(), StandardCharsets.ISO_8859_1);
-                this.http_request.setBody(bodyContent);
-
-                body.reset();
-
-                continue;
-
-            }
-
-            body.write(character); // body = }
-
-            i += 1;
+            throw new EOFException("Content-Length error, the actual body bytes doesn't match the Content-Length provided by HTTP Request !");
 
         }
+
+        String bodyContent = new String(bodyContainer, StandardCharsets.UTF_8);
+
+        this.http_request.setBody(bodyContent);
 
         return this.http_request.getBody();
 
