@@ -38,10 +38,10 @@ public class Client {
                 "Content-Length: 33\r\n" +
                 "\r\n" +
                 "{\r\n" +
-                "  \"id\": 1042,\r\n" +
-                "  \"active\": true,\r\n" +
-                "  \"tags\": [\"admin\", \"dev-team\"],\r\n" +
-                "  \"price\": -19.99\r\n" +
+                "   \"id\": 1042,\r\n" +
+                "   \"active\": true,\r\n" +
+                "   \"tags\": [\"admin\", \"dev-team\"],\r\n" +
+                "   \"price\": -19.99\r\n" +
                 "}";
 
 //        String request = "POST /login HTTP/1.1\r\n" +

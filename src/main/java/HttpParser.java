@@ -33,7 +33,11 @@ public class HttpParser {
 
                 if (next == '\n') {
 
-                    return new String(line.toByteArray(), StandardCharsets.ISO_8859_1);
+                    this.http_request.setMethod(new String(line.toByteArray(), StandardCharsets.ISO_8859_1).split(" ")[0]);
+                    this.http_request.setPath(new String(line.toByteArray(), StandardCharsets.ISO_8859_1).split(" ")[1]);
+                    this.http_request.setVersion(new String(line.toByteArray(), StandardCharsets.ISO_8859_1).split(" ")[2]);
+
+                    return this.http_request.getMethod() + " " + this.http_request.getPath() + " " + this.http_request.getVersion();
 
                 }
 
@@ -69,6 +73,13 @@ public class HttpParser {
 
                 }
 
+                // Why should I check the header size?
+                // -> when the new line is selected, and we start
+                // with the first character, in the normal situation:
+                // we should find a character not CR and LF
+                // -> so when we discover that the size of the
+                // header is 0, then we know that the line is empty
+                // -> then break the loop !
                 if (header.size() == 0) {
 
                     break;
@@ -78,6 +89,12 @@ public class HttpParser {
                 this.http_request.setHeaders(new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[0],
                         new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[1]
                 );
+
+                if (new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[0].equals("Content-Length")) {
+
+                    this.content_length = Integer.parseInt(new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[1]);
+
+                }
 
                 header.reset();
 
@@ -93,23 +110,50 @@ public class HttpParser {
 
     }
 
-//    public String body_parser() throws IOException{
+    public String body_parser() throws IOException{
+
+        ByteArrayOutputStream body = new ByteArrayOutputStream();
+        int character;
+        String bodyContent = "";
+
+        int i = 1;
+        while ((character = this.input.read()) != -1) { // }
+
+//            if (i == this.content_length) {
 //
-//        String body = "";
+//                bodyContent += new String(body.toByteArray(), StandardCharsets.ISO_8859_1);
+//                this.http_request.setBody(bodyContent);
+//                break;
 //
-//
-//
-//        int i;
-//        for (i = 1; i <= this.content_length; i++) {
-//
-//
-//
-//        }
-//        this.http_request.setBody(body);
-//
-//        return this.http_request.getBody();
-//
-//    }
+//            }
+
+            if (character == '\r') {
+
+                int next = this.input.read();
+                if (next != '\n') {
+
+                    throw new IOException("Invalid HTTP ending line !");
+
+                }
+
+                bodyContent += new String(body.toByteArray(), StandardCharsets.ISO_8859_1);
+                this.http_request.setBody(bodyContent);
+
+                body.reset();
+
+                continue;
+
+            }
+
+            body.write(character); // body = }
+
+            i += 1;
+
+        }
+
+        return this.http_request.getBody();
+
+    }
 
     public static void main(String[] args) {
 

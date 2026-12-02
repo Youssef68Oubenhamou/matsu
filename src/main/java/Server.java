@@ -34,7 +34,7 @@ public class Server {
 
             System.out.println(http_parser.headers_parser());
 
-//            System.out.println(http_parser.body_parser());
+            System.out.println(http_parser.body_parser());
 
             try {
 
