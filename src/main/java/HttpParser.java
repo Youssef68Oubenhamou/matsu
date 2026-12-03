@@ -121,7 +121,7 @@ public class HttpParser {
 
         if (bodyContainer.length != this.content_length) {
 
-            throw new EOFException("Content-Length error, the actual body bytes doesn't match the Content-Length provided by HTTP Request !");
+            throw new EOFException("HTTP Request Body is incomplete !");
 
         }
 

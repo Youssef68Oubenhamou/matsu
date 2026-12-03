@@ -9,7 +9,7 @@ public class Server {
     private ServerSocket server_socket = null;
     private BufferedInputStream input = null;
     private HttpRequest http_request = null;
-    private BufferedWriter output = null;
+    private BufferedOutputStream output = null;
     private HttpResponse http_response;
     private HttpSerializer http_serializer;
 
@@ -38,7 +38,7 @@ public class Server {
 
             try {
 
-                output = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+                output = new BufferedOutputStream(socket.getOutputStream());
 
                 http_response = new HttpResponse();
 
@@ -46,7 +46,9 @@ public class Server {
 
 //                System.out.println(new String(response));
 
-                output.write(new String(response));
+                output.write(response);
+
+                output.flush();
 
             } catch (IOException i) {
 
