@@ -20,59 +20,30 @@ public class Server {
 
         try {
 
-            server_socket = new ServerSocket(port);
+            this.server_socket = new ServerSocket(port);
             System.out.println("Running the server..!");
 
-            // accept() method waits for a client to connect , it blocks until a client is connected!
-            socket = server_socket.accept();
-            System.out.println("Client Accepted");
+        } catch (IOException e) {
 
-            input = new BufferedInputStream(socket.getInputStream());
+            System.out.println(e);
 
-            HttpParser http_parser = new HttpParser(http_request, input);
-            System.out.println(http_parser.request_line_parser());
+        }
+    }
 
-            System.out.println(http_parser.headers_parser());
+    public void connect_client() {
 
-            System.out.println(http_parser.body_parser());
+        int i = 0;
+        while (true) {
 
-            try {
+            i += 1;
+            ClientHandler client_handler = new ClientHandler(
+                    this.socket, this.server_socket,
+                    i, this.input,
+                    this.output, this.http_request,
+                    this.http_response, http_serializer
+            );
 
-                output = new BufferedOutputStream(socket.getOutputStream());
-
-                http_response = new HttpResponse();
-
-                byte[] response = http_serializer.serializer(http_response);
-
-//                System.out.println(new String(response));
-
-                output.write(response);
-
-                output.flush();
-
-            } catch (IOException i) {
-
-                System.out.println(i);
-
-            }
-
-            System.out.println("Closing connection");
-
-            try {
-
-                output.flush();
-                input.close();
-                socket.close();
-
-            } catch (SocketTimeoutException e) {
-
-                System.out.println(e);
-
-            }
-
-        } catch (IOException i) {
-
-            System.out.println(i);
+            client_handler.handler();
 
         }
 
@@ -85,6 +56,7 @@ public class Server {
         HttpSerializer http_serializer = new HttpSerializer();
 
         Server server = new Server(8000, http_serializer);
+        server.connect_client();
 
     }
 

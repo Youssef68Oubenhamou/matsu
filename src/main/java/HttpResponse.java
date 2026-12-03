@@ -17,8 +17,14 @@ public class HttpResponse {
     // Status-Line = HTTP-Version SP Status-Code SP Reason-Phrase CRLF
     public HttpResponse() {
 
-        this.body = "Hello World, This is the response !";
-        this.status = new String[] {"HTTP/1.1", "200", "OK"};
+        this.body = "{\r\n" +
+                "   \"id\": 1042,\r\n" +
+                "   \"active\": true,\r\n" +
+                "   \"tags\": [\"admin\", \"dev-team\"],\r\n" +
+                "   \"price\": -19.99,\r\n" +
+                "   \"status\": \"created\"\r\n" +
+                "}";
+        this.status = new String[] {"HTTP/1.1", "201", "Created"};
         this.headers = new HashMap<>(Map.of(
             "Server", "Matsu",
             "Date", "" + ZonedDateTime.now(ZoneId.of("GMT")).format(DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss z", Locale.ENGLISH)),
