@@ -18,14 +18,12 @@ public class Client {
             input = new DataInputStream(socket.getInputStream());
             output = new DataOutputStream(socket.getOutputStream());
 
-        }
-        catch (UnknownHostException u) {
+        } catch (UnknownHostException u) {
 
             System.out.println(u);
             return;
 
-        }
-        catch (IOException i) {
+        } catch (IOException i) {
 
             System.out.println(i);
             return;
@@ -83,9 +81,9 @@ public class Client {
             output.flush();
             socket.shutdownOutput();
 
-        } catch (IOException i) {
+        } catch (IOException io) {
 
-            System.out.println(i);
+            System.out.println("I/O Exception Error Occured " + io.getMessage());
 
         }
 
@@ -95,6 +93,10 @@ public class Client {
             String res_str = new String(response, StandardCharsets.UTF_8);
             System.out.println(res_str);
             socket.close();
+
+        } catch (EOFException eof) {
+
+            System.out.println("Connection closed before the payload completes " + eof);
 
         } catch (IOException e) {
 

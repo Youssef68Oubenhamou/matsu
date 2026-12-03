@@ -1,10 +1,7 @@
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
-import java.net.ServerSocket;
-import java.net.Socket;
-import java.net.SocketTimeoutException;
-import java.net.UnknownHostException;
+import java.net.*;
 
 public class ClientHandler {
 
@@ -70,7 +67,7 @@ public class ClientHandler {
 
             } catch (IOException e) {
 
-                System.out.println(e);
+                System.out.println("I/O Exception Error Occured " + e.getMessage());
 
             }
 
@@ -82,15 +79,23 @@ public class ClientHandler {
                 input.close();
                 socket.close();
 
-            } catch (SocketTimeoutException e) {
+            } catch (IOException io) {
 
-                System.out.println(e);
+                System.out.println("I/O Exception Error Occured " + io.getMessage());
 
             }
 
+        } catch (SocketTimeoutException s) {
+
+            System.out.println("I/O Exception Error Occured " + s.getMessage());
+
+        } catch (ConnectException ce) {
+
+            System.out.println("The Connection has be refused when trying to connect " + ce);
+
         } catch (IOException e) {
 
-            System.out.println(e);
+            System.out.println("Timed out Socket Exception " + e.getMessage());
 
         }
 

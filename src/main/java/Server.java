@@ -23,6 +23,10 @@ public class Server {
             this.server_socket = new ServerSocket(port);
             System.out.println("Running the server..!");
 
+        } catch (BindException be) {
+
+            System.out.println("Address Exception Error Occured " + be);
+
         } catch (IOException e) {
 
             System.out.println(e);
