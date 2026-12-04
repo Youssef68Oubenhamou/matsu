@@ -6,8 +6,6 @@ import java.net.*;
 public class ClientHandler {
 
     private Socket socket;
-    private ServerSocket server_socket;
-    private int client_number;
     private BufferedInputStream input;
     private BufferedOutputStream output;
     private HttpRequest http_request;
@@ -15,15 +13,12 @@ public class ClientHandler {
     private HttpSerializer http_serializer;
 
     public ClientHandler(
-            Socket socket, ServerSocket server_socket,
-            int client_number, BufferedInputStream input,
+            Socket socket, BufferedInputStream input,
             BufferedOutputStream output, HttpRequest http_request,
             HttpResponse http_response, HttpSerializer http_serializer
     ) {
 
         this.socket = socket;
-        this.server_socket = server_socket;
-        this.client_number = client_number;
         this.input = input;
         this.output = output;
         this.http_request = http_request;
@@ -32,15 +27,14 @@ public class ClientHandler {
 
     }
 
-    public void handler() {
+    public void handler(int client_number) {
 
         try {
 
             // accept() method waits for a client to connect , it blocks until a client is connected!
-            this.socket = this.server_socket.accept();
-            System.out.println("The " + this.client_number + " Client Connected..!");
+            System.out.println("The " + client_number + " Client Connected..!");
 
-            this.input = new BufferedInputStream(socket.getInputStream());
+            this.input = new BufferedInputStream(this.socket.getInputStream());
 
             HttpParser http_parser = new HttpParser(http_request, input);
             System.out.println(http_parser.request_line_parser());

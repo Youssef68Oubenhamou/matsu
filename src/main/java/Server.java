@@ -2,6 +2,9 @@ import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.*;
 
 public class Server {
 
@@ -34,26 +37,42 @@ public class Server {
         }
     }
 
-    public void connect_client() {
+    public void connect_client() throws IOException {
 
-        int i = 0;
-        while (true) {
 
-            i += 1;
-            ClientHandler client_handler = new ClientHandler(
-                    this.socket, this.server_socket,
-                    i, this.input,
-                    this.output, this.http_request,
-                    this.http_response, http_serializer
-            );
+        try (ExecutorService execute_client = Executors.newFixedThreadPool(20)) {
 
-            client_handler.handler();
+            try {
+                int i = 0;
+                System.out.println("!!!!" + execute_client.isShutdown() + "!!!!");
+                while (execute_client.isShutdown() == false) {
 
+                    Socket socket = this.server_socket.accept();
+                    i += 1;
+
+                    int finalI = i;
+                    execute_client.submit(() -> {
+                        new ClientHandler(
+                                socket, this.input,
+                                this.output, this.http_request,
+                                this.http_response, http_serializer
+                        ).handler(finalI);
+                    });
+
+                    System.out.println("Hello from the try -> while: block !");
+
+                }
+            } catch (IOException e) {
+                System.out.println(e);
+            } finally {
+                System.out.println("The Server is down !");
+                execute_client.shutdown();
+            }
         }
 
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
 
         System.out.println("Server File...");
 
