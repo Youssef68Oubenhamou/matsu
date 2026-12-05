@@ -2,11 +2,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class HttpResponse {
 
@@ -18,17 +16,20 @@ public class HttpResponse {
     public HttpResponse() {
 
         this.body = "{\r\n" +
-                "   \"id\": 1042,\r\n" +
-                "   \"active\": true,\r\n" +
-                "   \"tags\": [\"admin\", \"dev-team\"],\r\n" +
-                "   \"price\": -19.99,\r\n" +
-                "   \"status\": \"created\"\r\n" +
+                "   \"type\": https://example.com,\r\n" +
+                "   \"title\": Bad Request,\r\n" +
+                "   \"status\": 400,\r\n" +
+                "   \"detail\": \"One or more validation errors occurred.\",\r\n" +
+                "   \"errors\": {\n" +
+                "       \"email\": [\"The email field must be a valid email address.\"],\n" +
+                "       \"age\": [\"The age field must be a positive integer.\"]\n" +
+                "   }\r\n" +
                 "}";
-        this.status = new String[] {"HTTP/1.1", "201", "Created"};
+        this.status = new String[] {"HTTP/1.1", "400", "Bad Request"};
         this.headers = new HashMap<>(Map.of(
             "Server", "Matsu",
             "Date", "" + ZonedDateTime.now(ZoneId.of("GMT")).format(DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss z", Locale.ENGLISH)),
-            "Content-Type", "text/plain",
+            "Content-Type", "application/problem+json",
             "Content-Length", "" + this.body.getBytes(StandardCharsets.UTF_8).length
         ));
 
@@ -52,14 +53,10 @@ public class HttpResponse {
         return this.headers;
 
     }
-    public void setHeaders(String newKey) {
 
-        setHeaders(newKey,this.body.getBytes(StandardCharsets.UTF_8).length + "");
-
-    }
     public void setHeaders(String newKey, String newValue) {
 
-        this.headers.put(newKey , newValue);
+        this.headers.put(newKey, newValue);
 
     }
 
@@ -71,6 +68,7 @@ public class HttpResponse {
     public void setBody(String newBody) {
 
         this.body = newBody;
+        this.headers.put("Content-Length", this.body.getBytes(StandardCharsets.UTF_8).length + "");
 
     }
 

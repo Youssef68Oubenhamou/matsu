@@ -3,6 +3,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 public class HttpParser {
 
@@ -25,6 +26,8 @@ public class HttpParser {
         ByteArrayOutputStream line = new ByteArrayOutputStream();
         int character;
 
+        String[] req_line = new String(line.toByteArray(), StandardCharsets.ISO_8859_1).split(" ");
+
         while ((character = this.input.read()) != -1) {
 
             if (character == '\r') {
@@ -33,12 +36,20 @@ public class HttpParser {
 
                 if (next == '\n') {
 
-                    this.http_request.setMethod(new String(line.toByteArray(), StandardCharsets.ISO_8859_1).split(" ")[0]);
-                    this.http_request.setPath(new String(line.toByteArray(), StandardCharsets.ISO_8859_1).split(" ")[1]);
-                    this.http_request.setVersion(new String(line.toByteArray(), StandardCharsets.ISO_8859_1).split(" ")[2]);
+                    if (req_line[0].isEmpty() || req_line[1].isEmpty() || req_line[2].isEmpty()) {
 
-                    return this.http_request.getMethod() + " " + this.http_request.getPath() + " " + this.http_request.getVersion();
+                        throw new IOException("Some parameter or parameters is missing in the request line !");
 
+                    } else if (!Set.of("POST","PATCH","PUT","GET","DELETE").contains(req_line[0])) {
+
+                        throw new IOException("Invalid Method in Request line !");
+
+                    } else {
+                        this.http_request.setMethod(req_line[0]);
+                        this.http_request.setPath(req_line[1]);
+                        this.http_request.setVersion(req_line[2]);
+                        return this.http_request.getMethod() + " " + this.http_request.getPath() + " " + this.http_request.getVersion();
+                    }
                 }
 
             }

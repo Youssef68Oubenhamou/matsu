@@ -39,12 +39,10 @@ public class Server {
 
     public void connect_client() throws IOException {
 
-
         try (ExecutorService execute_client = Executors.newFixedThreadPool(20)) {
 
             try {
                 int i = 0;
-                System.out.println("!!!!" + execute_client.isShutdown() + "!!!!");
                 while (execute_client.isShutdown() == false) {
 
                     Socket socket = this.server_socket.accept();
@@ -58,8 +56,6 @@ public class Server {
                                 this.http_response, http_serializer
                         ).handler(finalI);
                     });
-
-                    System.out.println("Hello from the try -> while: block !");
 
                 }
             } catch (IOException e) {
