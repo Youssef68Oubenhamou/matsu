@@ -3,7 +3,7 @@ import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.net.*;
 
-public class ClientHandler {
+public class ClientHandler implements Runnable{
 
     private Socket socket;
     private BufferedInputStream input;
@@ -27,12 +27,13 @@ public class ClientHandler {
 
     }
 
-    public void handler(int client_number) {
+    @Override
+    public void run() {
 
         try {
 
             // accept() method waits for a client to connect , it blocks until a client is connected!
-            System.out.println("The " + client_number + " Client Connected..!");
+            System.out.println("The New Client Connected..!");
 
             this.input = new BufferedInputStream(this.socket.getInputStream());
 

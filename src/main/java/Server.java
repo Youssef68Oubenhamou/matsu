@@ -54,7 +54,7 @@ public class Server {
                                 socket, this.input,
                                 this.output, this.http_request,
                                 this.http_response, http_serializer
-                        ).handler(finalI);
+                        ).run();
                     });
 
                 }
