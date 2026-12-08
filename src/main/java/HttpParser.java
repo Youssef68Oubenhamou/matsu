@@ -35,12 +35,23 @@ public class HttpParser {
                 if (next == '\n') {
 
                     String[] req_line = new String(line.toByteArray(), StandardCharsets.ISO_8859_1).split(" ");
-                    this.http_request.setMethod(req_line[0]);
-                    this.http_request.setPath(req_line[1]);
-                    this.http_request.setVersion(req_line[2]);
-                    return this.http_request.getMethod() + " " + this.http_request.getPath() + " " + this.http_request.getVersion();
+                    if (req_line[0].isEmpty() || req_line[1].isEmpty() || req_line[2].isEmpty() || req_line.length > 3) {
+                        throw new IOException("3 HTTP request line parts needed the number of parts given is unsupported !");
+                    } else if (!Set.of("POST", "PUT", "PATCH", "GET", "DELETE").contains(req_line[0])) {
+                        throw new IOException("The HTTP request method given is unsupported !");
+                    } else if (!req_line[2].equals("HTTP/1.1")) {
+                        throw new IOException("The HTTP request version given is unsupported !");
+                    } else if (!req_line[1].contains("/")) {
+                        throw new IOException("The HTTP request path provided is unsupported !");
+                    } else {
+                        this.http_request.setMethod(req_line[0]);
+                        this.http_request.setPath(req_line[1]);
+                        this.http_request.setVersion(req_line[2]);
+                        return this.http_request.getMethod() + " " + this.http_request.getPath() + " " + this.http_request.getVersion();
+                    }
 
                 }
+                throw new IOException("Unsupported end of request line !");
 
             }
 
