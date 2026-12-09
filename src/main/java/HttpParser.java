@@ -38,7 +38,7 @@ public class HttpParser {
                     if (req_line[0].isEmpty() || req_line[1].isEmpty() || req_line[2].isEmpty() || req_line.length > 3) {
                         throw new IOException("3 HTTP request line parts needed the number of parts given is unsupported !");
                     } else if (!Set.of("POST", "PUT", "PATCH", "GET", "DELETE").contains(req_line[0])) {
-                        throw new IOException("The HTTP request method given is unsupported !");
+                        throw new IOException("No such HTTP method like: " + req_line[0] + " exists !");
                     } else if (!req_line[2].equals("HTTP/1.1")) {
                         throw new IOException("The HTTP request version given is unsupported !");
                     } else if (!req_line[1].contains("/")) {
@@ -98,14 +98,20 @@ public class HttpParser {
 
                 }
 
-                this.http_request.setHeaders(new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[0],
-                        new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[1]
-                );
+                if (new String(header.toByteArray()).split(": ").length != 1 &&  !new String(header.toByteArray()).contains(" :")) {
+                    this.http_request.setHeaders(new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[0],
+                            new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[1]
+                    );
+                } else {
+                    throw new IOException("A malformed header or group of headers are detected !");
+                }
 
                 if (new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[0].equals("Content-Length")) {
-
-                    this.content_length = Integer.parseInt(new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[1]);
-
+                    try {
+                        this.content_length = Integer.parseInt(new String(header.toByteArray(), StandardCharsets.ISO_8859_1).split(": ")[1]);
+                    } catch (NumberFormatException e) {
+                        System.out.println("The Content-Length provided is not a valid Number " + e);
+                    }
                 }
 
                 header.reset();
@@ -133,7 +139,7 @@ public class HttpParser {
 
         if (bodyContainer.length != this.content_length) {
 
-            throw new EOFException("HTTP Request Body is incomplete !");
+            throw new EOFException("HTTP Request Body is incomplete or the Content-Length provided is not correct !");
 
         }
 
