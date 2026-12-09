@@ -25,12 +25,13 @@ public class HttpResponse {
                 "       \"age\": [\"The age field must be a positive integer.\"]\n" +
                 "   }\r\n" +
                 "}";
-        this.status = new String[] {"HTTP/1.1", "400", "Bad Request"};
+        this.status = new String[] {"HTTP/1.1", "201", "Created"};
         this.headers = new HashMap<>(Map.of(
-            "Server", "Matsu",
-            "Date", "" + ZonedDateTime.now(ZoneId.of("GMT")).format(DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss z", Locale.ENGLISH)),
-            "Content-Type", "application/problem+json",
-            "Content-Length", "" + this.body.getBytes(StandardCharsets.UTF_8).length
+//            "Server", "Matsu",
+//            "Date", "" + ZonedDateTime.now(ZoneId.of("GMT")).format(DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss z", Locale.ENGLISH)),
+            "Content-Type", "application/json",
+            "Content-Length", "" + this.body.getBytes(StandardCharsets.UTF_8).length,
+            "Connection", "open"
         ));
 
     }

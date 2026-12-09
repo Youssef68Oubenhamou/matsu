@@ -38,11 +38,45 @@ public class ClientHandler implements Runnable{
             this.input = new BufferedInputStream(this.socket.getInputStream());
 
             HttpParser http_parser = new HttpParser(http_request, input);
-            System.out.println(http_parser.request_line_parser());
+            try {
+                System.out.println(http_parser.request_line_parser());
 
-            System.out.println(http_parser.headers_parser());
+                System.out.println(http_parser.headers_parser());
 
-            System.out.println(http_parser.body_parser());
+                System.out.println(http_parser.body_parser());
+            } catch (IOException e) {
+
+                try {
+
+                    output = new BufferedOutputStream(socket.getOutputStream());
+
+                    http_response = new HttpResponse();
+
+                    http_response.setStatus("HTTP/1.1", "400", "Bad request");
+                    http_response.setHeaders("Content-Type", "application/json");
+                    http_response.setHeaders("Connection", "close");
+                    http_response.setBody("{\n" +
+                            "  \"error\": \"Bad Request\",\n" +
+                            "  \"message\": \"The HTTP request is malformed.\"\n" +
+                            "}");
+
+                    byte[] response = http_serializer.serializer(http_response);
+
+                    output.write(response);
+
+                    output.flush();
+
+                } catch (UnknownHostException h) {
+
+                    System.out.println("Unknown Host Exception Occured " + h.getMessage());
+
+                } catch (IOException i) {
+
+                    System.out.println("I/O Exception Error Occured " + i.getMessage());
+
+                }
+
+            }
 
             try {
 
