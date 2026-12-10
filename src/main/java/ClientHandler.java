@@ -27,6 +27,36 @@ public class ClientHandler implements Runnable{
 
     }
 
+    public void exception_handler(BufferedOutputStream output, HttpResponse http_response, String STATUS_CODE, String REASON_PHRASE, String ERROR, String MESSAGE) {
+
+        try {
+
+            http_response.setStatus("HTTP/1.1", STATUS_CODE, REASON_PHRASE);
+            http_response.setHeaders("Content-Type", "application/json");
+            http_response.setHeaders("Connection", "close");
+            http_response.setBody("{\n" +
+                    "  \"error\": " + ERROR + ",\n" +
+                    "  \"message\": "+ MESSAGE + "\n" +
+                    "}");
+
+            byte[] response = http_serializer.serializer(http_response);
+
+            output.write(response);
+
+            output.flush();
+
+        } catch (UnknownHostException h) {
+
+            System.out.println("Unknown Host Exception Occured " + h.getMessage());
+
+        } catch (IOException i) {
+
+            System.out.println("I/O Exception Error Occured " + i.getMessage());
+
+        }
+
+    }
+
     @Override
     public void run() {
 
@@ -39,46 +69,12 @@ public class ClientHandler implements Runnable{
 
             HttpParser http_parser = new HttpParser(http_request, input);
             try {
+
                 System.out.println(http_parser.request_line_parser());
 
                 System.out.println(http_parser.headers_parser());
 
                 System.out.println(http_parser.body_parser());
-            } catch (IOException e) {
-
-                try {
-
-                    output = new BufferedOutputStream(socket.getOutputStream());
-
-                    http_response = new HttpResponse();
-
-                    http_response.setStatus("HTTP/1.1", "400", "Bad request");
-                    http_response.setHeaders("Content-Type", "application/json");
-                    http_response.setHeaders("Connection", "close");
-                    http_response.setBody("{\n" +
-                            "  \"error\": \"Bad Request\",\n" +
-                            "  \"message\": \"The HTTP request is malformed.\"\n" +
-                            "}");
-
-                    byte[] response = http_serializer.serializer(http_response);
-
-                    output.write(response);
-
-                    output.flush();
-
-                } catch (UnknownHostException h) {
-
-                    System.out.println("Unknown Host Exception Occured " + h.getMessage());
-
-                } catch (IOException i) {
-
-                    System.out.println("I/O Exception Error Occured " + i.getMessage());
-
-                }
-
-            }
-
-            try {
 
                 output = new BufferedOutputStream(socket.getOutputStream());
 
@@ -90,15 +86,55 @@ public class ClientHandler implements Runnable{
 
                 output.flush();
 
-            } catch (UnknownHostException h) {
-
-                System.out.println("Unknown Host Exception Occured " + h.getMessage());
-
             } catch (IOException e) {
 
-                System.out.println("I/O Exception Error Occured " + e.getMessage());
+                output = new BufferedOutputStream(socket.getOutputStream());
+
+                http_response = new HttpResponse();
+
+                exception_handler(
+                        output,
+                        http_response,
+                        "400",
+                        "Bad request",
+                        "Bad Request",
+                        "The HTTP request is malformed."
+                );
+
+            } catch (Exception e) {
+
+                exception_handler(
+                        output,
+                        http_response,
+                        "500",
+                        "Internal Server Error",
+                        "Bad Request",
+                        "The HTTP request is malformed."
+                );
 
             }
+
+//            try {
+//
+//                output = new BufferedOutputStream(socket.getOutputStream());
+//
+//                http_response = new HttpResponse();
+//
+//                byte[] response = http_serializer.serializer(http_response);
+//
+//                output.write(response);
+//
+//                output.flush();
+//
+//            } catch (UnknownHostException h) {
+//
+//                System.out.println("Unknown Host Exception Occured " + h.getMessage());
+//
+//            } catch (IOException e) {
+//
+//                System.out.println("I/O Exception Error Occured " + e.getMessage());
+//
+//            }
 
             System.out.println("Closing connection");
 
