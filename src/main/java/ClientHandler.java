@@ -2,8 +2,9 @@ import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.net.*;
+import java.nio.charset.StandardCharsets;
 
-public class ClientHandler implements Runnable{
+public class ClientHandler implements Runnable {
 
     private Socket socket;
     private BufferedInputStream input;
@@ -13,16 +14,15 @@ public class ClientHandler implements Runnable{
     private HttpSerializer http_serializer;
 
     public ClientHandler(
-            Socket socket, BufferedInputStream input,
-            BufferedOutputStream output, HttpRequest http_request,
-            HttpResponse http_response, HttpSerializer http_serializer
+        Socket socket,
+        HttpSerializer http_serializer
     ) {
 
         this.socket = socket;
-        this.input = input;
-        this.output = output;
-        this.http_request = http_request;
-        this.http_response = http_response;
+        this.input = null;
+        this.output = null;
+        this.http_request = new HttpRequest();
+        this.http_response = new HttpResponse();
         this.http_serializer = http_serializer;
 
     }
@@ -62,12 +62,13 @@ public class ClientHandler implements Runnable{
 
         try {
 
-            // accept() method waits for a client to connect , it blocks until a client is connected!
-            System.out.println("The New Client Connected..!");
+            System.out.println("The " + Thread.currentThread().getName().charAt(Thread.currentThread().getName().length() - 1) + " Client is Connected..!");
 
-            this.input = new BufferedInputStream(this.socket.getInputStream());
+            this.input = new BufferedInputStream(socket.getInputStream());
+            this.output = new BufferedOutputStream(socket.getOutputStream());
 
-            HttpParser http_parser = new HttpParser(http_request, input);
+            HttpParser http_parser = new HttpParser(this.http_request, this.input);
+
             try {
 
                 System.out.println(http_parser.request_line_parser());
@@ -75,8 +76,6 @@ public class ClientHandler implements Runnable{
                 System.out.println(http_parser.headers_parser());
 
                 System.out.println(http_parser.body_parser());
-
-                output = new BufferedOutputStream(socket.getOutputStream());
 
                 http_response = new HttpResponse();
 
@@ -87,8 +86,6 @@ public class ClientHandler implements Runnable{
                 output.flush();
 
             } catch (IOException e) {
-
-                output = new BufferedOutputStream(socket.getOutputStream());
 
                 http_response = new HttpResponse();
 
@@ -108,33 +105,11 @@ public class ClientHandler implements Runnable{
                         http_response,
                         "500",
                         "Internal Server Error",
-                        "Bad Request",
-                        "The HTTP request is malformed."
+                        "Internal Server Error",
+                        "An unexpected error occurred on the server."
                 );
 
             }
-
-//            try {
-//
-//                output = new BufferedOutputStream(socket.getOutputStream());
-//
-//                http_response = new HttpResponse();
-//
-//                byte[] response = http_serializer.serializer(http_response);
-//
-//                output.write(response);
-//
-//                output.flush();
-//
-//            } catch (UnknownHostException h) {
-//
-//                System.out.println("Unknown Host Exception Occured " + h.getMessage());
-//
-//            } catch (IOException e) {
-//
-//                System.out.println("I/O Exception Error Occured " + e.getMessage());
-//
-//            }
 
             System.out.println("Closing connection");
 

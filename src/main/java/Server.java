@@ -10,15 +10,12 @@ public class Server {
 
     private Socket socket = null;
     private ServerSocket server_socket = null;
-    private BufferedInputStream input = null;
-    private HttpRequest http_request = null;
-    private BufferedOutputStream output = null;
-    private HttpResponse http_response;
+//    private BufferedInputStream input = null;
+//    private BufferedOutputStream output = null;
     private HttpSerializer http_serializer;
 
     public Server(int port, HttpSerializer http_serializer) {
 
-        this.http_request = new HttpRequest();
         this.http_serializer = http_serializer;
 
         try {
@@ -46,14 +43,11 @@ public class Server {
                 while (execute_client.isShutdown() == false) {
 
                     Socket socket = this.server_socket.accept();
-                    i += 1;
 
-                    int finalI = i;
                     execute_client.submit(() -> {
                         new ClientHandler(
-                                socket, this.input,
-                                this.output, this.http_request,
-                                this.http_response, http_serializer
+                                socket,
+                                http_serializer
                         ).run();
                     });
 

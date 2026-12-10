@@ -30,7 +30,7 @@ public class Client {
 
         }
 
-        String request = "GET /users/1 HTTP/1.1\r\n" +
+        String request = "GET /users HTTP/1.1\r\n" +
                 "Host: " + addr + "\r\n" +
                 "Content-Type: application/json\r\n" +
                 "Content-Length: 95\r\n" +
