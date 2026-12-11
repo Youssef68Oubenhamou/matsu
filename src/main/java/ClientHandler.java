@@ -27,7 +27,14 @@ public class ClientHandler implements Runnable {
 
     }
 
-    public void exception_handler(BufferedOutputStream output, HttpResponse http_response, String STATUS_CODE, String REASON_PHRASE, String ERROR, String MESSAGE) {
+    public void exception_handler(
+            BufferedOutputStream output,
+            HttpResponse http_response,
+            String STATUS_CODE,
+            String REASON_PHRASE,
+            String ERROR,
+            String MESSAGE
+    ) {
 
         try {
 
@@ -71,7 +78,7 @@ public class ClientHandler implements Runnable {
 
             try {
 
-                System.out.println(http_parser.request_line_parser());
+                System.out.println(http_parser.request_line_parser() + " ---This is from Client " + Thread.currentThread().getId());
 
                 System.out.println(http_parser.headers_parser());
 
@@ -80,6 +87,8 @@ public class ClientHandler implements Runnable {
                 http_response = new HttpResponse();
 
                 byte[] response = http_serializer.serializer(http_response);
+
+                Thread.sleep(5000);
 
                 output.write(response);
 
@@ -94,8 +103,8 @@ public class ClientHandler implements Runnable {
                         http_response,
                         "400",
                         "Bad request",
-                        "Bad Request",
-                        "The HTTP request is malformed."
+                        "\"Bad Request\"",
+                        "\"The HTTP request is malformed.\""
                 );
 
             } catch (Exception e) {

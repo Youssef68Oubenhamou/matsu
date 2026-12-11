@@ -10,8 +10,6 @@ public class Server {
 
     private Socket socket = null;
     private ServerSocket server_socket = null;
-//    private BufferedInputStream input = null;
-//    private BufferedOutputStream output = null;
     private HttpSerializer http_serializer;
 
     public Server(int port, HttpSerializer http_serializer) {
