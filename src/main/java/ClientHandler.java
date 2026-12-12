@@ -86,13 +86,17 @@ public class ClientHandler implements Runnable {
 
                 http_response = new HttpResponse();
 
+                http_response.setBody(http_request.getBody());
+
                 byte[] response = http_serializer.serializer(http_response);
 
-                Thread.sleep(5000);
+                Thread.sleep(11000);
 
                 output.write(response);
 
                 output.flush();
+
+                http_response.setBody("");
 
             } catch (IOException e) {
 
