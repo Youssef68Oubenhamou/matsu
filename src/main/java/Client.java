@@ -8,7 +8,7 @@ public class Client {
     private DataInputStream input = null;
     private DataOutputStream output = null;
 
-    public Client(String addr, int port) {
+    public Client(String addr, int port, int id) {
 
         try {
 
@@ -30,13 +30,13 @@ public class Client {
 
         }
 
-        String request = "GET /users HTTP/1.1\r\n" +
+        String request = " /users HTTP/1.1\r\n" +
                 "Host: " + addr + "\r\n" +
                 "Content-Type: application/json\r\n" +
                 "Content-Length: 95\r\n" +
                 "\r\n" +
                 "{\r\n" +
-                "   \"id\": 1042,\r\n" +
+                "   \"id\": " + id + ",\r\n" +
                 "   \"active\": true,\r\n" +
                 "   \"tags\": [\"admin\", \"dev-team\"],\r\n" +
                 "   \"price\": -19.99\r\n" +
@@ -112,7 +112,7 @@ public class Client {
 
         System.out.println("Let's get started hacking!\n");
 
-        Client client = new Client("127.0.0.1" , 8000);
+        Client client = new Client("127.0.0.1" , 8000, Integer.parseInt(args[0]));
 
     }
 }
